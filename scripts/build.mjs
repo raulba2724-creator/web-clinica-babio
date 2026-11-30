@@ -76,6 +76,7 @@ const renderHomeCard = (item) => {
             <div class="publication-cover"><img${cardImageClass(item)} src="${cleanAssetPath(item.image)}" alt="${escapeHtml(item.image_alt)}"${imageDimensions(item)} loading="lazy" decoding="async" />${coverBrand(item)}</div>
             <div class="news-card-copy">
               <p class="news-meta">${escapeHtml(isPost ? categoryLabel(item.category) : item.label)}</p>${isPost && item.show_date_on_home ? `<time class="news-date" datetime="${escapeHtml(item.date)}">${escapeHtml(formatDate(item.date))}</time>` : ""}
+              ${isPost && item.show_author_on_cards && item.author?.name ? `<p class="news-author">${escapeHtml(item.author.name)}</p>` : ""}
               <h3>${escapeHtml(item.title)}</h3>
               <p>${escapeHtml(item.excerpt)}</p>
               <a class="news-placeholder-link" href="${href}">${isPost ? `Leer: ${escapeHtml(item.title)}` : "Ver publicaciones"}</a>
@@ -87,6 +88,7 @@ const renderBoardCard = (item, placeholder = false) => `            <article cla
               <div class="publication-cover"><img${cardImageClass(item)} src="${cleanAssetPath(item.image)}" alt="${escapeHtml(item.image_alt)}"${imageDimensions(item)} loading="lazy" decoding="async" />${coverBrand(item)}</div>
               <div class="news-card-copy">
                 <p class="news-meta">${escapeHtml(categoryLabel(item.category))}</p>${placeholder ? "" : `<time class="news-date" datetime="${escapeHtml(item.date)}">${escapeHtml(formatDate(item.date))}</time>`}
+                ${!placeholder && item.show_author_on_cards && item.author?.name ? `<p class="news-author">${escapeHtml(item.author.name)}</p>` : ""}
                 <h3>${escapeHtml(item.title)}</h3>
                 <p>${escapeHtml(item.excerpt)}</p>
                 ${placeholder ? `<a class="news-placeholder-link" href="${escapeHtml(item.href || "/noticias.html")}">Ver publicaciones</a>` : `<a class="news-placeholder-link" href="/noticias/${escapeHtml(item.slug)}/">Leer: ${escapeHtml(item.title)}</a>`}
