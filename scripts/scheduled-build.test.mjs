@@ -19,7 +19,7 @@ test('scheduled article is absent before deadline and present everywhere at dead
     await writeFile(path.join(dir,'sitemap.xml'),'<urlset></urlset>');
     await writeFile(path.join(dir,'content/image-variants.json'),'{}');
     await writeFile(path.join(dir,'content/site.json'),JSON.stringify({news_placeholders:[{category:'consejos',title:'Reserva'}],sector_case:{}}));
-    await writeFile(path.join(dir,'content/posts/probe.json'),JSON.stringify({title:'Prueba',excerpt:'Resumen',date:'2026-09-21',category:'consejos',image:'/probe.png',image_alt:'Prueba',body:'Contenido',published:true,publish_at:'2026-09-21T09:30'}));
+    await writeFile(path.join(dir,'content/posts/probe.json'),JSON.stringify({title:'Prueba',excerpt:'Resumen',date:'2026-09-21',category:'consejos',image:'/probe.png',image_alt:'Prueba',body:'Contenido',published:true,publish_at:'2026-09-21T09:30',author:{type:'Organization',name:'Clínica Dental Doctor Babío'},additional_images:[{image:'/probe-details.png',image_alt:'Segunda cara',image_width:1200,image_height:600}],cta:{label:'Enviar foto',url:'https://wa.me/34683593113?text=Hola'}}));
     // Test clock is isolated to this temporary fixture, never used in production.
     const run = async (instant) => {
       await writeFile(path.join(dir,'clock.mjs'),`Date.now = () => ${Date.parse(instant)};`);
@@ -31,6 +31,13 @@ test('scheduled article is absent before deadline and present everywhere at dead
     await run('2026-09-21T07:30:00Z');
     for (const file of ['index.html','noticias.html','sitemap.xml']) assert.equal((await readFile(path.join(dir,'dist',file),'utf8')).includes('/noticias/probe/'),true);
     assert.match(await readFile(path.join(dir,'dist/noticias/probe/index.html'),'utf8'),/<h1>Prueba<\/h1>/);
+    const article = await readFile(path.join(dir,'dist/noticias/probe/index.html'),'utf8');
+    const schema = JSON.parse(article.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.equal(schema.author['@type'],'Organization');
+    assert.equal(schema.author['@id'],'https://clinicababio.es/#clinica');
+    assert.ok(article.indexOf('Contenido') < article.indexOf('src="/probe-details.png"'));
+    assert.match(article,/<img[^>]+alt="Segunda cara"[^>]+width="1200" height="600"/);
+    assert.match(article,/<a class="button button-whatsapp" href="https:\/\/wa.me\/34683593113\?text=Hola">Enviar foto<\/a>/);
     // Same category must not collapse into a single home card.
     for (const [slug, date, published] of [['older','2026-09-19',true],['second','2026-09-20',true],['newest','2026-09-22',true],['draft','2026-09-23',false],['future','2026-12-01',true]]) {
       await writeFile(path.join(dir,'content/posts',slug+'.json'), JSON.stringify({title:slug,excerpt:'Resumen',date,category:'consejos',image:'/probe.png',image_alt:'Prueba',body:'Contenido',published}));

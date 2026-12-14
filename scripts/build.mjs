@@ -178,7 +178,9 @@ const articlePage = (post) => {
     },
   };
   if (post.author?.name) {
-    schemaData.author = {
+    schemaData.author = post.author.type === "Organization" ? {
+      "@type": "Organization", "@id": `${baseUrl}/#clinica`, name: post.author.name, url: `${baseUrl}/`,
+    } : {
       "@type": "Person",
       name: post.author.name,
       ...(post.author.name === "Dr. Raúl Babío Arjona" ? { "@id": `${baseUrl}/dr-raul-babio-arjona.html#persona`, url: `${baseUrl}/dr-raul-babio-arjona.html` } : {}),
@@ -234,7 +236,7 @@ const articlePage = (post) => {
           <p class="article-lead">${escapeHtml(post.excerpt)}</p>
           <div class="publication-cover"><img class="article-image${post.image_fit === "contain" ? " article-image-contain" : ""}" src="/${cleanAssetPath(post.image)}" alt="${escapeHtml(post.image_alt)}"${imageDimensions(post)} decoding="async" fetchpriority="high" />${coverBrand(post)}</div>
           ${post.image_caption ? `<p class="article-image-caption">${escapeHtml(post.image_caption)}</p>` : ""}
-          <div class="article-body">${renderMarkdown(post.body).replace("<p>[[COMPARISON_TABLE]]</p>", renderComparison(post.comparison)).replaceAll("Dr. Raúl Babío Arjona · Odontólogo", '<a href="/dr-raul-babio-arjona.html">Dr. Raúl Babío Arjona</a> · Odontólogo')}</div>
+          <div class="article-body">${renderMarkdown(post.body).replace("<p>[[COMPARISON_TABLE]]</p>", renderComparison(post.comparison)).replaceAll("Dr. Raúl Babío Arjona · Odontólogo", '<a href="/dr-raul-babio-arjona.html">Dr. Raúl Babío Arjona</a> · Odontólogo')}</div>${(post.additional_images || []).map(item => `<figure><img class="article-image article-image-contain" src="/${cleanAssetPath(item.image)}" alt="${escapeHtml(item.image_alt)}"${imageDimensions(item)} loading="lazy" decoding="async" />${item.image_caption ? `<figcaption class="article-image-caption">${escapeHtml(item.image_caption)}</figcaption>` : ""}</figure>`).join("")}${post.cta?.url && /^https:\/\//.test(post.cta.url) ? `<p><a class="button button-whatsapp" href="${escapeHtml(post.cta.url)}">${escapeHtml(post.cta.label)}</a></p>` : ""}
         </article>
       </main>
       <footer class="site-footer"><p>Clínica Dental Doctor Babío · C. Canal, 2, 1ºL · 41006 Sevilla</p><div class="footer-links"><a href="/">Inicio</a><a href="/#contacto">Contacto</a><a href="/aviso-legal.html">Aviso legal</a><a href="/privacidad.html">Privacidad</a></div></footer>
